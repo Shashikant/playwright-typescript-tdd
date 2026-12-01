@@ -21,5 +21,13 @@ test.describe('Home Page', () => {
         console.log(count);
         expect(count).toEqual(9)
     })
+
+    test('Verify all product names', async({page})=>{
+        const productName = await homePage.getProductName()
+        console.log(productName);
+        let len = productName?.length;
+        expect(len).toBeGreaterThan(0);
+        expect(productName?.every(name => name.trim().length > 0 )).toBeTruthy()
+    })    
     
 });

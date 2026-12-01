@@ -11,7 +11,7 @@ export class HomePage extends BasePage{
     readonly searchButton: Locator;
     readonly sortDropdown: Locator;
     readonly prodCardCount: Locator;
-    
+    readonly productName: Locator
 
     constructor (page:Page){
         super(page);
@@ -23,6 +23,7 @@ export class HomePage extends BasePage{
         this.searchButton = page.getByRole("button", {name:"Search"});
         this.sortDropdown = page.getByRole("checkbox");
         this.prodCardCount = page.locator('a.card');
+        this.productName = page.locator('[data-test="product-name"]');
 
     }
 
@@ -44,6 +45,10 @@ export class HomePage extends BasePage{
         return this.prodCardCount.count();
     }
 
-
+    async getProductName():Promise<string[]|null>{
+       // await this.prodCardCount.first().waitFor({ state: 'visible' });
+       await this.productName.first().waitFor({state:"visible"});
+        return await this.productName.allInnerTexts();
+    }
 
 }
