@@ -1,5 +1,6 @@
 import { Page,Locator } from "playwright";
 import { BasePage } from "./BasePage";
+import { expect } from "playwright/test";
 
 export class HomePage extends BasePage{
 
@@ -12,6 +13,7 @@ export class HomePage extends BasePage{
     readonly sortDropdown: Locator;
     readonly prodCardCount: Locator;
     readonly productName: Locator
+    readonly productPrice: Locator
 
     constructor (page:Page){
         super(page);
@@ -21,9 +23,10 @@ export class HomePage extends BasePage{
         this.linkSignIn = page.getByRole("link",{name:"Sign in"});
         this.searchInput = page.getByTestId('search-query');
         this.searchButton = page.getByRole("button", {name:"Search"});
-        this.sortDropdown = page.getByRole("checkbox");
+        this.sortDropdown = page.getByRole("combobox");
         this.prodCardCount = page.locator('a.card');
         this.productName = page.locator('[data-test="product-name"]');
+        this.productPrice = page.locator('[data-test="product-price"]');
 
     }
 
@@ -38,6 +41,7 @@ export class HomePage extends BasePage{
 
     async selectSortOption(value:string){
         await this.selectOption(this.sortDropdown,value);
+        await this.productName.first().waitFor({state:"visible"});
     }
 
     async getProductCount():Promise<number|null>{
@@ -51,4 +55,14 @@ export class HomePage extends BasePage{
         return await this.productName.allInnerTexts();
     }
 
+    async isProductDisplayed(productname:string):Promise<boolean>{
+        await this.productName.first().waitFor({state:"visible"});
+        const productNames = await this.productName.allInnerTexts()
+        return productNames.map(name=>name.trim()).includes(productname)
+    }
+
+    async getProductPrice():Promise<string[]>{
+        await this.productName.first().waitFor({state:"visible"});
+        return this.productPrice.allInnerTexts();
+    }
 }

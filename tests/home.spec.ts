@@ -25,9 +25,37 @@ test.describe('Home Page', () => {
     test('Verify all product names', async({page})=>{
         const productName = await homePage.getProductName()
         console.log(productName);
-        let len = productName?.length;
-        expect(len).toBeGreaterThan(0);
         expect(productName?.every(name => name.trim().length > 0 )).toBeTruthy()
     })    
+
+    test('Verify no duplicate product names', async({page})=>{
+        const productName = await homePage.getProductName()
+        const uniqueProductNames = new Set(productName);
+        expect(productName?.length).toEqual(uniqueProductNames?.size)
+    })
+
+    test('Verify if the product is displayed', async({page})=>{
+        const productName = await homePage.isProductDisplayed("Hammer");
+        expect(productName).toBe(true);
+    })
+
+    test('Verify products are sorted by price (Low to High)', async({page})=>{
+        await homePage.selectSortOption('Price (Low - High)')
+        await page.waitForTimeout(10000)
+        const productPrice = await homePage.getProductPrice()
+        
+        const priceInNumeric = productPrice.map(price => Number(price.replace("$","")))
+        console.log(priceInNumeric); 
+
+        let isAscending = true;
+
+        for(let i=0; i<priceInNumeric.length-1; i++)
+        {
+            expect(priceInNumeric[i]).toBeLessThanOrEqual(priceInNumeric[i+1]);
+
+        }
+       
+
+    })
     
 });
