@@ -16,6 +16,7 @@ export class HomePage extends BasePage{
     readonly productName: Locator;
     readonly productPrice: Locator;
     readonly noProductSearch: Locator;
+    readonly productImage: Locator;
 
     constructor (page:Page){
         super(page);
@@ -30,6 +31,7 @@ export class HomePage extends BasePage{
         this.productName = page.locator('[data-test="product-name"]');
         this.productPrice = page.locator('[data-test="product-price"]');
         this.noProductSearch = page.locator('[data-test="no-results"]');
+        this.productImage = page.locator('img.card-img-top');
 
     }
 
@@ -46,6 +48,10 @@ export class HomePage extends BasePage{
         await this.selectOption(this.sortDropdown,value);
         await this.productName.first().waitFor({state:"visible"});
         await this.productPrice.first().waitFor({state:"visible"});
+        await this.productImage.last().waitFor({state:"visible"});
+        await expect(this.productName.first()).toBeVisible();
+        await expect(this.productImage.last()).toBeVisible();
+        await expect(this.productPrice.last()).toBeVisible();
     }
 
     async getProductCount():Promise<number|null>{
@@ -68,8 +74,11 @@ export class HomePage extends BasePage{
     async getProductPrices():Promise<string[]>{
         await this.productName.first().waitFor({state:"visible"});
         await this.productPrice.first().waitFor({state:"visible"});
-        //await this.page.waitForLoadState("networkidle");
+        await this.productImage.first().waitFor({state:"visible"}); 
+        // await this.page.waitForLoadState("networkidle");
+        await expect(this.productName.first()).toBeVisible();
         await expect(this.productPrice.first()).toBeVisible();
+        await expect(this.productImage.last()).toBeVisible();
         return await this.productPrice.allInnerTexts();
     }
 

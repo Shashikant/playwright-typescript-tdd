@@ -42,6 +42,10 @@ test.describe('Home Page', () => {
     
     test('Verify products are sorted by price (Low to High)', {tag: '@smoke'}, async({page})=>{
         await homePage.selectSortOption('Price (Low - High)')
+        await page.screenshot({
+            path: './screenshots/full-page_low_high.png',
+            fullPage: true
+        });
         console.log(await homePage.sortDropdown.inputValue());
         const productPrice = await homePage.getProductPrices()
         
@@ -61,6 +65,10 @@ test.describe('Home Page', () => {
 
     test('Verify products are sorted by price (High to Low)', async({page})=>{
         await homePage.selectSortOption('Price (High - Low)')
+        await page.screenshot({
+            path: './screenshots/full-page_high_low.png',
+            fullPage: true
+        });
         
         const productPrice = await homePage.getProductPrices()
         
