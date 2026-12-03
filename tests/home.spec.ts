@@ -39,23 +39,55 @@ test.describe('Home Page', () => {
         expect(productName).toBe(true);
     })
 
-    test('Verify products are sorted by price (Low to High)', async({page})=>{
+    
+    test('Verify products are sorted by price (Low to High)', {tag: '@smoke'}, async({page})=>{
         await homePage.selectSortOption('Price (Low - High)')
-        await page.waitForTimeout(10000)
-        const productPrice = await homePage.getProductPrice()
+        console.log(await homePage.sortDropdown.inputValue());
+        const productPrice = await homePage.getProductPrices()
         
         const priceInNumeric = productPrice.map(price => Number(price.replace("$","")))
         console.log(priceInNumeric); 
 
-        let isAscending = true;
+        //let isAscending = true;
+        expect(priceInNumeric.length).toBeGreaterThan(0);
 
         for(let i=0; i<priceInNumeric.length-1; i++)
         {
             expect(priceInNumeric[i]).toBeLessThanOrEqual(priceInNumeric[i+1]);
 
         }
-       
 
     })
+
+    test('Verify products are sorted by price (High to Low)', async({page})=>{
+        await homePage.selectSortOption('Price (High - Low)')
+        
+        const productPrice = await homePage.getProductPrices()
+        
+        const priceInNumeric = productPrice.map(price => Number(price.replace("$","")))
+        console.log(priceInNumeric); 
+
+        //let isAscending = true;
+        expect(priceInNumeric.length).toBeGreaterThan(0);
+
+        for(let i=0; i<priceInNumeric.length-1; i++)
+        {
+            expect(priceInNumeric[i]).toBeGreaterThanOrEqual(priceInNumeric[i+1]);
+
+        }
+
+    })
+
+    test('Verify search functionality with an existing product', async({page})=>{
+        await homePage.searchProducts("Hammer");
+        const productNames = await homePage.getProductName()
+        expect(productNames.length).toBeGreaterThan(0);
+        expect(productNames).toContain("Hammer");
+    })
     
+    test('Verify search with a non-existing product', async({page})=>{
+        await homePage.searchProducts("Phone");
+        const notProductFound = await homePage.productNotFound();
+        expect(notProductFound).toBe('There are no products found.')
+    })
 });

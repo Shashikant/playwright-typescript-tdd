@@ -1,6 +1,7 @@
 import { Page,Locator } from "playwright";
 import { BasePage } from "./BasePage";
 import { expect } from "playwright/test";
+import { StatementSync } from "node:sqlite";
 
 export class HomePage extends BasePage{
 
@@ -12,8 +13,9 @@ export class HomePage extends BasePage{
     readonly searchButton: Locator;
     readonly sortDropdown: Locator;
     readonly prodCardCount: Locator;
-    readonly productName: Locator
-    readonly productPrice: Locator
+    readonly productName: Locator;
+    readonly productPrice: Locator;
+    readonly noProductSearch: Locator;
 
     constructor (page:Page){
         super(page);
@@ -27,6 +29,7 @@ export class HomePage extends BasePage{
         this.prodCardCount = page.locator('a.card');
         this.productName = page.locator('[data-test="product-name"]');
         this.productPrice = page.locator('[data-test="product-price"]');
+        this.noProductSearch = page.locator('[data-test="no-results"]');
 
     }
 
@@ -42,6 +45,7 @@ export class HomePage extends BasePage{
     async selectSortOption(value:string){
         await this.selectOption(this.sortDropdown,value);
         await this.productName.first().waitFor({state:"visible"});
+        await this.productPrice.first().waitFor({state:"visible"});
     }
 
     async getProductCount():Promise<number|null>{
@@ -49,7 +53,7 @@ export class HomePage extends BasePage{
         return this.prodCardCount.count();
     }
 
-    async getProductName():Promise<string[]|null>{
+    async getProductName():Promise<string[]>{
        // await this.prodCardCount.first().waitFor({ state: 'visible' });
        await this.productName.first().waitFor({state:"visible"});
         return await this.productName.allInnerTexts();
@@ -61,8 +65,15 @@ export class HomePage extends BasePage{
         return productNames.map(name=>name.trim()).includes(productname)
     }
 
-    async getProductPrice():Promise<string[]>{
+    async getProductPrices():Promise<string[]>{
         await this.productName.first().waitFor({state:"visible"});
-        return this.productPrice.allInnerTexts();
+        await this.productPrice.first().waitFor({state:"visible"});
+        //await this.page.waitForLoadState("networkidle");
+        await expect(this.productPrice.first()).toBeVisible();
+        return await this.productPrice.allInnerTexts();
+    }
+
+    async productNotFound():Promise<string>{
+        return await this.noProductSearch.innerText()
     }
 }
