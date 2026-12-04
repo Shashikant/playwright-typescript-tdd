@@ -46,7 +46,6 @@ export class HomePage extends BasePage {
         await expect(this.searchText).toHaveText(`Searched for: ${prodName}`)
         await expect(this.productName.first()).toBeVisible();
         console.log("Search confirmation:", await this.searchText.innerText());
-        console.log("Search input:", await this.searchInput.inputValue());
     }
 
     async selectSortOption(value: string) {
