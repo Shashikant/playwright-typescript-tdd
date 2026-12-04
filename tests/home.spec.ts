@@ -34,18 +34,43 @@ test.describe('Home Page', () => {
         expect(productName?.length).toEqual(uniqueProductNames?.size)
     })
 
-    test('Verify if the product is displayed', async({page})=>{
-        const productName = await homePage.isProductDisplayed("Hammer");
-        expect(productName).toBe(true);
+    test('Verify if the exact product is displayed', async({page})=>{
+        await homePage.searchProducts("Combination Pliers")
+        const productNames = await homePage.getProductName();
+        console.log(productNames);
+        let isMatch = false;
+        let product = "";
+
+        for (let i=0; i<productNames.length; i++){
+            if(productNames[i]==="Combination Pliers")
+            {
+                isMatch = true;
+                product = productNames[i];
+                break;
+            }
+            
+        }
+        expect(isMatch).toBe(true);
+        console.log("Exact match found - ", product);
     })
 
+    test('Verify partial product search', async ({ page }) =>{
+        await homePage.searchProducts("screw")
+        await expect(homePage.productName.first())
+        .toHaveText("Phillips Screwdriver");
+        const productNames = await homePage.getProductName();
+        
+
+        expect(productNames.length).toBeGreaterThan(0);
+
+        const partialText = productNames.every(name => name.trim().toLowerCase().includes('screw'));
+        console.log("All products contain screw:", productNames);
+        expect(partialText).toBe(true);
+
+    });
     
     test('Verify products are sorted by price (Low to High)', {tag: '@smoke'}, async({page})=>{
         await homePage.selectSortOption('Price (Low - High)')
-        await page.screenshot({
-            path: './screenshots/full-page_low_high.png',
-            fullPage: true
-        });
         console.log(await homePage.sortDropdown.inputValue());
         const productPrice = await homePage.getProductPrices()
         
@@ -64,18 +89,12 @@ test.describe('Home Page', () => {
     })
 
     test('Verify products are sorted by price (High to Low)', async({page})=>{
-        await homePage.selectSortOption('Price (High - Low)')
-        await page.screenshot({
-            path: './screenshots/full-page_high_low.png',
-            fullPage: true
-        });
-        
+        await homePage.selectSortOption('Price (High - Low)')    
+        console.log(await homePage.sortDropdown.inputValue());
         const productPrice = await homePage.getProductPrices()
-        
         const priceInNumeric = productPrice.map(price => Number(price.replace("$","")))
         console.log(priceInNumeric); 
 
-        //let isAscending = true;
         expect(priceInNumeric.length).toBeGreaterThan(0);
 
         for(let i=0; i<priceInNumeric.length-1; i++)

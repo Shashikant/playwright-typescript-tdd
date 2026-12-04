@@ -1,9 +1,9 @@
-import { Page,Locator } from "playwright";
+import { Page, Locator } from "playwright";
 import { BasePage } from "./BasePage";
 import { expect } from "playwright/test";
-import { StatementSync } from "node:sqlite";
 
-export class HomePage extends BasePage{
+
+export class HomePage extends BasePage {
 
     readonly linkLogo: Locator;
     readonly linkHome: Locator;
@@ -17,72 +17,95 @@ export class HomePage extends BasePage{
     readonly productPrice: Locator;
     readonly noProductSearch: Locator;
     readonly productImage: Locator;
+    readonly searchText:Locator;
 
-    constructor (page:Page){
+    constructor(page: Page) {
         super(page);
         this.linkLogo = page.getByTitle("Practice Software Testing - Toolshop");
-        this.linkHome = page.getByRole("link", {name:"Home"});
-        this.linkCategories = page.getByRole("link",{name:"Categories"});
-        this.linkSignIn = page.getByRole("link",{name:"Sign in"});
+        this.linkHome = page.getByRole("link", { name: "Home" });
+        this.linkCategories = page.getByRole("link", { name: "Categories" });
+        this.linkSignIn = page.getByRole("link", { name: "Sign in" });
         this.searchInput = page.getByTestId('search-query');
-        this.searchButton = page.getByRole("button", {name:"Search"});
+        this.searchButton = page.getByRole("button", { name: "Search" });
         this.sortDropdown = page.getByRole("combobox");
         this.prodCardCount = page.locator('a.card');
         this.productName = page.locator('[data-test="product-name"]');
         this.productPrice = page.locator('[data-test="product-price"]');
         this.noProductSearch = page.locator('[data-test="no-results"]');
         this.productImage = page.locator('img.card-img-top');
-
+        this.searchText = page.locator('[data-test="search-caption"]')
     }
 
-    async navigateToHomePage(){
+    async navigateToHomePage() {
         await this.navigateTo('/');
     }
 
-    async searchProducts(productName:string) {
-        await this.fillText(this.searchInput, productName);
+    async searchProducts(prodName: string) {
+        await this.fillText(this.searchInput, prodName);
         await this.clickElement(this.searchButton);
-    }
-
-    async selectSortOption(value:string){
-        await this.selectOption(this.sortDropdown,value);
-        await this.productName.first().waitFor({state:"visible"});
-        await this.productPrice.first().waitFor({state:"visible"});
-        await this.productImage.last().waitFor({state:"visible"});
+        await expect(this.searchText).toHaveText(`Searched for: ${prodName}`)
         await expect(this.productName.first()).toBeVisible();
-        await expect(this.productImage.last()).toBeVisible();
-        await expect(this.productPrice.last()).toBeVisible();
+        console.log("Search confirmation:", await this.searchText.innerText());
+        console.log("Search input:", await this.searchInput.inputValue());
     }
 
-    async getProductCount():Promise<number|null>{
+    async selectSortOption(value: string) {
+        await this.selectOption(this.sortDropdown, value);
+        //await this.page.waitForLoadState("networkidle");
+        const broken = await this.productImage.evaluateAll(imgs =>
+            imgs
+                .map(el => el as HTMLImageElement)
+                .filter(i => !(i.complete && i.naturalWidth > 0))
+                .map(i => i.currentSrc || i.src)
+        );
+        expect(broken, `Broken images: ${broken.join(', ')}`).toEqual([]);
+
+        await expect(this.productPrice.first()).toBeVisible();
+        await expect.poll(async () =>
+            this.productImage.evaluateAll(imgs =>
+                imgs.every(img => {
+                    const i = img as HTMLImageElement;
+                    return i.complete && i.naturalWidth > 0;
+                })
+            ),
+            { message: 'some product images are broken or still loading',timeout: 20_000 }
+        ).toBe(true);
+
+    }
+
+    async getProductCount(): Promise<number | null> {
         await this.prodCardCount.first().waitFor({ state: 'visible' });
+        
         return this.prodCardCount.count();
     }
 
-    async getProductName():Promise<string[]>{
-       // await this.prodCardCount.first().waitFor({ state: 'visible' });
-       await this.productName.first().waitFor({state:"visible"});
+    async getProductName(): Promise<string[]> {
+        await expect(this.prodCardCount.first()).toBeVisible();
+        await this.productName.first().waitFor({ state: "visible" });
         return await this.productName.allInnerTexts();
     }
 
-    async isProductDisplayed(productname:string):Promise<boolean>{
-        await this.productName.first().waitFor({state:"visible"});
+    async isProductDisplayed(productname: string): Promise<boolean> {
+        await this.productName.first().waitFor({ state: "visible" });
         const productNames = await this.productName.allInnerTexts()
-        return productNames.map(name=>name.trim()).includes(productname)
+        return productNames.map(name => name.trim()).includes(productname)
     }
 
-    async getProductPrices():Promise<string[]>{
-        await this.productName.first().waitFor({state:"visible"});
-        await this.productPrice.first().waitFor({state:"visible"});
-        await this.productImage.first().waitFor({state:"visible"}); 
-        // await this.page.waitForLoadState("networkidle");
+    async getProductNamesDisplayed():Promise<string[]>{
+        await expect(this.productName.first()).toBeVisible();
+        const productName = await this.productName.allInnerTexts()
+        return productName
+    }
+
+    async getProductPrices(): Promise<string[]> {
+        await this.page.waitForLoadState("networkidle");
         await expect(this.productName.first()).toBeVisible();
         await expect(this.productPrice.first()).toBeVisible();
         await expect(this.productImage.last()).toBeVisible();
         return await this.productPrice.allInnerTexts();
     }
 
-    async productNotFound():Promise<string>{
+    async productNotFound(): Promise<string> {
         return await this.noProductSearch.innerText()
     }
 }
