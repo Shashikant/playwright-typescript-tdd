@@ -65,4 +65,6 @@ test.describe('Shopping Cart Page', () => {
         expect(emptyMessage).toBe("The cart is empty. Nothing to display."); 
     })
 
+    
+
 })
