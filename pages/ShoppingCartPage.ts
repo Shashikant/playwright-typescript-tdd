@@ -1,7 +1,7 @@
 import { expect, Locator, Page } from "playwright/test";
 import { BasePage } from "./BasePage";
 
-export class ShopingCartPage extends BasePage{
+export class ShoppingCartPage extends BasePage{
 
     readonly locProductName: Locator;
     readonly locProductQuantity: Locator;

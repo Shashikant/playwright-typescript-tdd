@@ -1,18 +1,18 @@
 import {test, expect} from '@playwright/test';
 import { ProductPage } from '../pages/ProductsPage';
-import { ShopingCartPage } from '../pages/ShopingCartPage';
+import { ShoppingCartPage } from '../pages/ShoppingCartPage';
 import { HomePage } from '../pages/HomePage';
 
 
-test.describe('Shoping Cart Page', () => {
+test.describe('Shopping Cart Page', () => {
  let homePage: HomePage
  let productPage: ProductPage;
- let shoppingCartPage : ShopingCartPage;
+ let shoppingCartPage : ShoppingCartPage;
 
     test.beforeEach(async ({ page }) => {
         homePage = new HomePage(page);
         productPage = new ProductPage(page);
-        shoppingCartPage = new ShopingCartPage(page);
+        shoppingCartPage = new ShoppingCartPage(page);
         await homePage.navigateToHomePage();
     });
 
