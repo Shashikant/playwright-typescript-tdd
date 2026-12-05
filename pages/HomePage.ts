@@ -2,6 +2,12 @@ import { Page, Locator } from "playwright";
 import { BasePage } from "./BasePage";
 import { expect } from "playwright/test";
 
+export interface ApiProduct {
+    id: string;
+    name: string;
+    price: number;
+
+}
 
 export class HomePage extends BasePage {
 
@@ -17,7 +23,7 @@ export class HomePage extends BasePage {
     readonly productPrice: Locator;
     readonly noProductSearch: Locator;
     readonly productImage: Locator;
-    readonly searchText:Locator;
+    readonly searchText: Locator;
 
     constructor(page: Page) {
         super(page);
@@ -67,14 +73,14 @@ export class HomePage extends BasePage {
                     return i.complete && i.naturalWidth > 0;
                 })
             ),
-            { message: 'some product images are broken or still loading',timeout: 20_000 }
+            { message: 'some product images are broken or still loading', timeout: 20_000 }
         ).toBe(true);
 
     }
 
     async getProductCount(): Promise<number | null> {
         await this.prodCardCount.first().waitFor({ state: 'visible' });
-        
+
         return this.prodCardCount.count();
     }
 
@@ -90,7 +96,7 @@ export class HomePage extends BasePage {
         return productNames.map(name => name.trim()).includes(productname)
     }
 
-    async getProductNamesDisplayed():Promise<string[]>{
+    async getProductNamesDisplayed(): Promise<string[]> {
         await expect(this.productName.first()).toBeVisible();
         const productName = await this.productName.allInnerTexts()
         return productName
@@ -107,4 +113,19 @@ export class HomePage extends BasePage {
     async productNotFound(): Promise<string> {
         return await this.noProductSearch.innerText()
     }
+
+    async waitForProductAPI(): Promise<ApiProduct[]> {
+        const response = await this.page.waitForResponse(res => {
+            const url = new URL(res.url());
+            return (
+                url.hostname === 'api.practicesoftwaretesting.com' &&
+                url.pathname === '/products' &&
+                ['GET', 'QUERY'].includes(res.request().method()) &&
+                res.ok()
+            );
+        });
+        const body = await response.json();
+        return body.data as ApiProduct[];
+    }
+
 }

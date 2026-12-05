@@ -46,4 +46,6 @@ export class ProductPage extends BasePage {
     async increaseQuantity(value:number){
         await this.locIncreaseQuantity.click({clickCount:value})
     }
+
+    
 }   

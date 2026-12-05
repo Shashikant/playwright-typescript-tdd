@@ -13,53 +13,52 @@ test.describe('Home Page', () => {
 
     test('Verify homepage is accessible', async ({ page }) => {
         await expect(page).toHaveURL(/practicesoftwaretesting/);
-        
+
     });
 
-    test('Verify product count on first page', async({page})=>{
+    test('Verify product count on first page', async ({ page }) => {
         const count = await homePage.getProductCount();
         console.log(count);
         expect(count).toEqual(9)
     })
 
-    test('Verify all product names', async({page})=>{
+    test('Verify all product names', async ({ page }) => {
         const productName = await homePage.getProductName()
         console.log(productName);
-        expect(productName?.every(name => name.trim().length > 0 )).toBeTruthy()
-    })    
+        expect(productName?.every(name => name.trim().length > 0)).toBeTruthy()
+    })
 
-    test('Verify no duplicate product names', async({page})=>{
+    test('Verify no duplicate product names', async ({ page }) => {
         const productName = await homePage.getProductName()
         const uniqueProductNames = new Set(productName);
         expect(productName?.length).toEqual(uniqueProductNames?.size)
     })
 
-    test('Verify if the exact product is displayed', async({page})=>{
+    test('Verify if the exact product is displayed', async ({ page }) => {
         await homePage.searchProducts("Combination Pliers")
         const productNames = await homePage.getProductName();
         console.log(productNames);
         let isMatch = false;
         let product = "";
 
-        for (let i=0; i<productNames.length; i++){
-            if(productNames[i]==="Combination Pliers")
-            {
+        for (let i = 0; i < productNames.length; i++) {
+            if (productNames[i] === "Combination Pliers") {
                 isMatch = true;
                 product = productNames[i];
                 break;
             }
-            
+
         }
         expect(isMatch).toBe(true);
         console.log("Exact match found - ", product);
     })
 
-    test('Verify partial product search', async ({ page }) =>{
+    test('Verify partial product search', async ({ page }) => {
         await homePage.searchProducts("screw")
         await expect(homePage.productName.first())
-        .toHaveText("Phillips Screwdriver");
+            .toHaveText("Phillips Screwdriver");
         const productNames = await homePage.getProductName();
-        
+
 
         expect(productNames.length).toBeGreaterThan(0);
 
@@ -68,53 +67,52 @@ test.describe('Home Page', () => {
         expect(partialText).toBe(true);
 
     });
-    
-    test('Verify products are sorted by price (Low to High)', {tag: '@smoke'}, async({page})=>{
+
+    test('Verify products are sorted by price (Low to High)', { tag: '@smoke' }, async ({ page }) => {
         await homePage.selectSortOption('Price (Low - High)')
         console.log(await homePage.sortDropdown.inputValue());
         const productPrice = await homePage.getProductPrices()
-        
-        const priceInNumeric = productPrice.map(price => Number(price.replace("$","")))
-        console.log(priceInNumeric); 
+
+        const priceInNumeric = productPrice.map(price => Number(price.replace("$", "")))
+        console.log(priceInNumeric);
 
         //let isAscending = true;
         expect(priceInNumeric.length).toBeGreaterThan(0);
 
-        for(let i=0; i<priceInNumeric.length-1; i++)
-        {
-            expect(priceInNumeric[i]).toBeLessThanOrEqual(priceInNumeric[i+1]);
+        for (let i = 0; i < priceInNumeric.length - 1; i++) {
+            expect(priceInNumeric[i]).toBeLessThanOrEqual(priceInNumeric[i + 1]);
 
         }
 
     })
 
-    test('Verify products are sorted by price (High to Low)', async({page})=>{
-        await homePage.selectSortOption('Price (High - Low)')    
+    test('Verify products are sorted by price (High to Low)', async ({ page }) => {
+        await homePage.selectSortOption('Price (High - Low)')
         console.log(await homePage.sortDropdown.inputValue());
         const productPrice = await homePage.getProductPrices()
-        const priceInNumeric = productPrice.map(price => Number(price.replace("$","")))
-        console.log(priceInNumeric); 
+        const priceInNumeric = productPrice.map(price => Number(price.replace("$", "")))
+        console.log(priceInNumeric);
 
         expect(priceInNumeric.length).toBeGreaterThan(0);
 
-        for(let i=0; i<priceInNumeric.length-1; i++)
-        {
-            expect(priceInNumeric[i]).toBeGreaterThanOrEqual(priceInNumeric[i+1]);
+        for (let i = 0; i < priceInNumeric.length - 1; i++) {
+            expect(priceInNumeric[i]).toBeGreaterThanOrEqual(priceInNumeric[i + 1]);
 
         }
 
     })
 
-    test('Verify search functionality with an existing product', async({page})=>{
+    test('Verify search functionality with an existing product', async ({ page }) => {
         await homePage.searchProducts("Hammer");
         const productNames = await homePage.getProductName()
         expect(productNames.length).toBeGreaterThan(0);
         expect(productNames).toContain("Hammer");
     })
-    
-    test('Verify search with a non-existing product', async({page})=>{
+
+    test('Verify search with a non-existing product', async ({ page }) => {
         await homePage.searchProducts("Phone");
         const notProductFound = await homePage.productNotFound();
         expect(notProductFound).toBe('There are no products found.')
     })
+
 });
