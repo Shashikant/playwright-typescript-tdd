@@ -24,6 +24,7 @@ export class HomePage extends BasePage {
     readonly noProductSearch: Locator;
     readonly productImage: Locator;
     readonly searchText: Locator;
+    
 
     constructor(page: Page) {
         super(page);
@@ -39,7 +40,8 @@ export class HomePage extends BasePage {
         this.productPrice = page.locator('[data-test="product-price"]');
         this.noProductSearch = page.locator('[data-test="no-results"]');
         this.productImage = page.locator('img.card-img-top');
-        this.searchText = page.locator('[data-test="search-caption"]')
+        this.searchText = page.locator('[data-test="search-caption"]');
+        
     }
 
     async navigateToHomePage() {
