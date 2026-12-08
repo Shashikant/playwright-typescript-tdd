@@ -70,6 +70,9 @@ test.describe('Home Page', () => {
 
     test('Verify products are sorted by price (Low to High)', { tag: '@smoke' }, async ({ page }) => {
         await homePage.selectSortOption('Price (Low - High)')
+        const selectedValue = await homePage.getDropdownText();
+        console.log(selectedValue);
+        expect(selectedValue).toBe('price,asc');
         console.log(await homePage.sortDropdown.inputValue());
         const productPrice = await homePage.getProductPrices()
 
@@ -88,6 +91,9 @@ test.describe('Home Page', () => {
 
     test('Verify products are sorted by price (High to Low)', async ({ page }) => {
         await homePage.selectSortOption('Price (High - Low)')
+        const selectedValue = await homePage.getDropdownText();
+        console.log(selectedValue);
+        expect(selectedValue).toBe('price,desc');
         console.log(await homePage.sortDropdown.inputValue());
         const productPrice = await homePage.getProductPrices()
         const priceInNumeric = productPrice.map(price => Number(price.replace("$", "")))

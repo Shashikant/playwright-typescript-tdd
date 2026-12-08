@@ -28,7 +28,7 @@ export class LoginPage extends BasePage {
         this.locAccountHeader = page.getByTestId('page-title');
     }
 
-    async clickSignInLink() {
+    async clickSignInLink():Promise<void> {
         await this.clickElement(this.locSignIn);
     }
 
@@ -69,18 +69,19 @@ export class LoginPage extends BasePage {
     }
 
     async getEmailIdMessage(): Promise<string> {
-        const emptyEmailIdMessage = await this.locEmailFieldMessage.innerText();
-        return emptyEmailIdMessage;
+        await expect(this.locEmailFieldMessage).toBeVisible();
+        return await this.locEmailFieldMessage.innerText();
     }
 
     async getPasswordMessage(): Promise<string> {
-        const emptyPasswordMessage = await this.locPasswordMessage.innerText();
-        return emptyPasswordMessage;
+        await expect(this.locPasswordMessage).toBeVisible();
+        return await this.locPasswordMessage.innerText();
+        
     }
 
     async getInvalidCredentialsMessage(): Promise<string> {
-        const invalidCredentialsMessage = await this.locInvalidCredentialsMessage.innerText();
-        return invalidCredentialsMessage;
+        await expect(this.locInvalidCredentialsMessage).toBeVisible();
+        return await this.locInvalidCredentialsMessage.innerText();
     }
 
     async verifyPasswordFieldType(): Promise<void> {
@@ -88,6 +89,7 @@ export class LoginPage extends BasePage {
     }
 
     async getAccountHeaderTitle():Promise<string>{
+        await expect(this.locAccountHeader).toBeVisible();
         return await this.locAccountHeader.innerText();
     }
 

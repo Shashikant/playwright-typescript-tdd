@@ -46,6 +46,16 @@ test.describe("Login Page", () => {
         expect(emailIdMessage).toBe('Email format is invalid');
     });
 
+    test('Verify when password field is blank', async({page})=>{
+        await loginPage.clickSignInLink();
+        await loginPage.enterEmailId("customer@practicesoftwaretesting.com");
+        await loginPage.enterPassword("");
+        await loginPage.clickLoginButton();
+        const blankPasswordMessage = await loginPage.getPasswordMessage();
+        expect(blankPasswordMessage).toBe('Password is required');
+
+    });
+
     test('Verify invalid credentials', async({page})=>{
         await loginPage.clickSignInLink();
         await loginPage.login("abcd.gg@test.com", "asdfeg");

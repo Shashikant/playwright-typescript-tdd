@@ -80,6 +80,10 @@ export class HomePage extends BasePage {
 
     }
 
+    async getDropdownText():Promise<string>{
+        return await this.sortDropdown.inputValue();
+    }
+
     async getProductCount(): Promise<number | null> {
         await this.prodCardCount.first().waitFor({ state: 'visible' });
 
