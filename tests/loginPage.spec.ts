@@ -73,7 +73,7 @@ test.describe("Login Page", () => {
 
     test('Verify valid login credentials', async({page})=>{
         await loginPage.clickSignInLink();
-        await loginPage.login("customer@practicesoftwaretesting.com", "welcome01");
+        await loginPage.login("customer3@practicesoftwaretesting.com", "pass123");
         const accountHeader = await loginPage.getAccountHeaderTitle();
         expect(accountHeader).toBe('My account');
     })
