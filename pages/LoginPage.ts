@@ -30,6 +30,7 @@ export class LoginPage extends BasePage {
 
     async clickSignInLink():Promise<void> {
         await this.clickElement(this.locSignIn);
+        await expect(this.page).toHaveURL(/\/auth\/login/);
     }
 
     async clickLoginButton() {
@@ -37,7 +38,9 @@ export class LoginPage extends BasePage {
     }
 
     async login(emailId: string, password: string): Promise<void> {
+        await expect(this.page).toHaveURL(/\/auth\/login/);
         await expect(this.locHeadingLogin).toBeVisible();
+
         await this.enterEmailId(emailId);
         await this.enterPassword(password);
         await this.clickLoginButton();
@@ -45,6 +48,7 @@ export class LoginPage extends BasePage {
 
 
     async verifyLoginPageDisplayed(): Promise<void> {
+        await expect(this.page).toHaveURL(/\/auth\/login/);
         await expect(this.locHeadingLogin).toBeVisible();
     }
 
@@ -57,6 +61,8 @@ export class LoginPage extends BasePage {
     }
 
     async verifyLoginButtonEnabled(): Promise<void> {
+        await expect(this.page).toHaveURL(/\/auth\/login/);
+        await expect(this.locHeadingLogin).toBeVisible();
         await expect(this.locLoginButton).toBeEnabled();
     }
 

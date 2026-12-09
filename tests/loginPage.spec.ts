@@ -26,6 +26,7 @@ test.describe("Login Page", () => {
 
     test ('Verify login button is enabled', async({page})=>{
         await loginPage.clickSignInLink();
+        await loginPage.verifyLoginPageDisplayed();
         await loginPage.verifyLoginButtonEnabled();
     })
 

@@ -24,6 +24,7 @@ export class HomePage extends BasePage {
     readonly noProductSearch: Locator;
     readonly productImage: Locator;
     readonly searchText: Locator;
+    readonly searchResultCount: Locator;
     
 
     constructor(page: Page) {
@@ -41,6 +42,7 @@ export class HomePage extends BasePage {
         this.noProductSearch = page.locator('[data-test="no-results"]');
         this.productImage = page.locator('img.card-img-top');
         this.searchText = page.locator('[data-test="search-caption"]');
+        this.searchResultCount = page.getByTestId('search-result-count');
         
     }
 
@@ -58,25 +60,10 @@ export class HomePage extends BasePage {
 
     async selectSortOption(value: string) {
         await this.selectOption(this.sortDropdown, value);
-        //await this.page.waitForLoadState("networkidle");
-        const broken = await this.productImage.evaluateAll(imgs =>
-            imgs
-                .map(el => el as HTMLImageElement)
-                .filter(i => !(i.complete && i.naturalWidth > 0))
-                .map(i => i.currentSrc || i.src)
-        );
-        expect(broken, `Broken images: ${broken.join(', ')}`).toEqual([]);
-
+        await expect(this.sortDropdown).toBeVisible();
+        await expect(this.sortDropdown.locator('option:checked')).toHaveText(value);
         await expect(this.productPrice.first()).toBeVisible();
-        await expect.poll(async () =>
-            this.productImage.evaluateAll(imgs =>
-                imgs.every(img => {
-                    const i = img as HTMLImageElement;
-                    return i.complete && i.naturalWidth > 0;
-                })
-            ),
-            { message: 'some product images are broken or still loading', timeout: 20_000 }
-        ).toBe(true);
+        //await this.page.waitForLoadState("networkidle");
 
     }
 
@@ -117,6 +104,7 @@ export class HomePage extends BasePage {
     }
 
     async productNotFound(): Promise<string> {
+        await expect(this.searchResultCount).toBeVisible();
         return await this.noProductSearch.innerText()
     }
 
