@@ -95,6 +95,7 @@ export class LoginPage extends BasePage {
     }
 
     async getAccountHeaderTitle():Promise<string>{
+        await expect(this.page).toHaveURL(/\/account/);
         await expect(this.locAccountHeader).toBeVisible();
         return await this.locAccountHeader.innerText();
     }
