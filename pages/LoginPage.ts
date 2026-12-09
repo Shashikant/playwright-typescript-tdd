@@ -13,7 +13,7 @@ export class LoginPage extends BasePage {
     readonly locEmailFieldMessage: Locator;
     readonly locInvalidCredentialsMessage: Locator;
     readonly locAccountHeader: Locator;
-
+    readonly locRegistrationLink: Locator;
 
     constructor(page: Page) {
         super(page);
@@ -26,6 +26,7 @@ export class LoginPage extends BasePage {
         this.locEmailFieldMessage = page.getByTestId('email-error');
         this.locInvalidCredentialsMessage = page.getByTestId('login-error');
         this.locAccountHeader = page.getByTestId('page-title');
+        this.locRegistrationLink = page.getByRole('link', {name:'Register your account'});
     }
 
     async clickSignInLink():Promise<void> {
@@ -98,6 +99,10 @@ export class LoginPage extends BasePage {
         await expect(this.page).toHaveURL(/\/account/);
         await expect(this.locAccountHeader).toBeVisible();
         return await this.locAccountHeader.innerText();
+    }
+
+    async clickRegisterationLink(): Promise<void>{
+        await this.clickElement(this.locRegistrationLink)
     }
 
 
